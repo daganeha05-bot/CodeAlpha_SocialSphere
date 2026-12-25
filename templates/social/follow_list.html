@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Connections · SocialSphere{% endblock %}
+{% block content %}
+<div class="narrow-page"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h1>{{ heading }}</h1></div></div>
+<div class="panel people-list">{% for person in people %}<a class="person-row" href="{% url 'profile' person.username %}"><div class="avatar">{% if person.profile.avatar %}<img src="{{ person.profile.avatar.url }}" alt="">{% else %}{{ person.username|first|upper }}{% endif %}</div><strong>{{ person.username }}</strong><span class="muted">View profile →</span></a>{% empty %}<p class="muted">No connections to show yet.</p>{% endfor %}</div></div>
+{% endblock %}

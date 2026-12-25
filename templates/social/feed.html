@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Home · SocialSphere{% endblock %}
+{% block content %}
+<div class="feed-layout">
+    <aside class="side-card profile-mini">
+        <div class="avatar large-avatar">{% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="Your profile photo">{% else %}{{ user.username|first|upper }}{% endif %}</div>
+        <h3>{{ user.username }}</h3><p class="muted">{{ user.profile.bio|default:"Add a bio to tell your story." }}</p>
+        <a class="btn subtle full" href="{% url 'profile' user.username %}">View profile</a>
+    </aside>
+    <section class="feed-main">
+        <div class="section-heading"><div><p class="eyebrow">YOUR COMMUNITY</p><h1>Home feed</h1></div><span class="online-dot">You're connected</span></div>
+        <div class="panel composer">
+            <div class="composer-top"><div class="avatar">{% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">{% else %}{{ user.username|first|upper }}{% endif %}</div><div><strong>Create a post</strong><p class="muted small">Share something with your sphere.</p></div></div>
+            <form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}
+                {{ form.caption }}
+                <div class="composer-actions"><label class="file-label" for="{{ form.image.id_for_label }}">＋ Add photo</label>{{ form.image }}<button class="btn primary" type="submit">Publish post</button></div>
+                {% for error in form.caption.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                {% for error in form.image.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            </form>
+        </div>
+        {% for post in posts %}
+        <article class="panel post-card">
+            <div class="post-head">
+                <a class="user-line" href="{% url 'profile' post.author.username %}"><div class="avatar">{% if post.author.profile.avatar %}<img src="{{ post.author.profile.avatar.url }}" alt="">{% else %}{{ post.author.username|first|upper }}{% endif %}</div><span><strong>{{ post.author.username }}</strong><small>{{ post.created_at|date:"M d, Y · g:i A" }}</small></span></a>
+                {% if post.author == user %}<form method="post" action="{% url 'delete_post' post.id %}" onsubmit="return confirm('Delete this post?');">{% csrf_token %}<button class="icon-button" title="Delete post" aria-label="Delete post">···</button></form>{% endif %}
+            </div>
+            {% if post.caption %}<p class="post-caption">{{ post.caption|linebreaksbr }}</p>{% endif %}
+            {% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Post image">{% endif %}
+            <div class="post-stats"><span>{{ post.likes.count }} likes</span><span>{{ post.comments.count }} comments</span></div>
+            <div class="post-actions">
+                <form method="post" action="{% url 'like_toggle' post.id %}">{% csrf_token %}<button class="action-button {% if post.user_liked %}liked{% endif %}" type="submit">♥ <span>{% if post.user_liked %}Liked{% else %}Like{% endif %}</span></button></form>
+                <a class="action-button" href="#comments-{{ post.id }}">▢ <span>Comment</span></a>
+            </div>
+            <div class="comments" id="comments-{{ post.id }}">
+                {% for comment in post.comments.all %}
+                <div class="comment-row"><p><a href="{% url 'profile' comment.author.username %}"><strong>{{ comment.author.username }}</strong></a> {{ comment.body }}</p>
+                    {% if comment.author == user or post.author == user %}<form method="post" action="{% url 'delete_comment' comment.id %}">{% csrf_token %}<button class="text-button" type="submit">Delete</button></form>{% endif %}
+                </div>
+                {% empty %}<p class="muted small">No comments yet. Start the conversation.</p>{% endfor %}
+                <form method="post" action="{% url 'add_comment' post.id %}" class="comment-form">{% csrf_token %}<input type="text" name="body" maxlength="500" placeholder="Write a comment..." required><button type="submit" class="text-button">Send</button></form>
+            </div>
+        </article>
+        {% empty %}<div class="panel empty-state"><div class="empty-icon">✦</div><h2>Your feed is waiting</h2><p class="muted">Share your first post or follow people to get started.</p></div>{% endfor %}
+    </section>
+    <aside class="side-card suggestions"><h3>People to follow</h3><p class="muted small">Find new voices for your sphere.</p>
+        {% for person in suggestions %}<div class="suggestion-row"><a class="user-line" href="{% url 'profile' person.username %}"><div class="avatar small-avatar">{% if person.profile.avatar %}<img src="{{ person.profile.avatar.url }}" alt="">{% else %}{{ person.username|first|upper }}{% endif %}</div><strong>{{ person.username }}</strong></a><form method="post" action="{% url 'follow_toggle' person.username %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'feed' %}"><button class="follow-small" type="submit">Follow</button></form></div>{% empty %}<p class="muted small">You're following everyone here!</p>{% endfor %}
+    </aside>
+</div>
+{% endblock %}

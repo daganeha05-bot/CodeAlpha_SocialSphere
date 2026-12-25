@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in · SocialSphere{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-intro"><div class="brand-mark large">S</div><p class="eyebrow">YOUR PEOPLE. YOUR MOMENTS.</p><h1>Find your people<br><span>in your sphere.</span></h1><p class="muted">Share moments, follow creators and stay connected.</p></div>
+    <div class="panel auth-panel"><h2>Welcome back</h2><p class="muted">Log in to continue to your feed.</p>
+        <form method="post" class="stack-form">{% csrf_token %}
+            {% if form.errors %}<p class="form-error">Your username or password wasn't recognised. Please try again.</p>{% endif %}
+            <label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}
+            <label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}
+            <button class="btn primary full" type="submit">Log in</button>
+        </form>
+        <p class="auth-switch">New to SocialSphere? <a href="{% url 'register' %}">Create an account</a></p>
+    </div>
+</section>
+{% endblock %}

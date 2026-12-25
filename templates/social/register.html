@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account · SocialSphere{% endblock %}
+{% block content %}
+<section class="auth-layout single">
+    <div class="panel auth-panel"><div class="brand-mark">S</div><p class="eyebrow">JOIN THE COMMUNITY</p><h2>Create your account</h2><p class="muted">Your corner of the internet starts here.</p>
+        <form method="post" class="stack-form">{% csrf_token %}
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}
+                {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            <button class="btn primary full" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

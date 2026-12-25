@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} · SocialSphere{% endblock %}
+{% block content %}
+<section class="profile-page">
+    <div class="panel profile-header">
+        <div class="avatar profile-avatar">{% if profile_user.profile.avatar %}<img src="{{ profile_user.profile.avatar.url }}" alt="Profile photo">{% else %}{{ profile_user.username|first|upper }}{% endif %}</div>
+        <div class="profile-info"><p class="eyebrow">SOCIALSPHERE MEMBER</p><h1>{{ profile_user.username }}</h1><p class="muted">{{ profile_user.profile.bio|default:"This user hasn't added a bio yet." }}</p>
+            <div class="profile-counts"><a href="{% url 'follow_list' profile_user.username 'followers' %}"><strong>{{ followers_count }}</strong><span>Followers</span></a><a href="{% url 'follow_list' profile_user.username 'following' %}"><strong>{{ following_count }}</strong><span>Following</span></a><div><strong>{{ posts.count }}</strong><span>Posts</span></div></div>
+        </div>
+        <div class="profile-buttons">
+            {% if profile_user == user %}<a class="btn primary" href="{% url 'edit_profile' %}">Edit profile</a>
+            {% else %}<form method="post" action="{% url 'follow_toggle' profile_user.username %}">{% csrf_token %}<button class="btn {% if is_following %}subtle{% else %}primary{% endif %}" type="submit">{% if is_following %}Following · Unfollow{% else %}＋ Follow{% endif %}</button></form>{% endif %}
+        </div>
+    </div>
+    <div class="section-heading"><div><p class="eyebrow">SHARED MOMENTS</p><h2>{{ profile_user.username }}'s posts</h2></div></div>
+    <div class="profile-posts">
+        {% for post in posts %}<article class="panel post-card"><p class="post-date">{{ post.created_at|date:"M d, Y · g:i A" }}</p>{% if post.caption %}<p class="post-caption">{{ post.caption|linebreaksbr }}</p>{% endif %}{% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Post image">{% endif %}<div class="post-stats"><span>{{ post.likes.count }} likes</span><span>{{ post.comments.count }} comments</span></div>
+            {% if post.author == user %}<form method="post" action="{% url 'delete_post' post.id %}">{% csrf_token %}<button class="text-button" type="submit">Delete post</button></form>{% endif %}
+        </article>{% empty %}<div class="panel empty-state"><h2>No posts yet</h2><p class="muted">When {{ profile_user.username }} shares something, it will appear here.</p></div>{% endfor %}
+    </div>
+</section>
+{% endblock %}
